@@ -1,6 +1,7 @@
 # CP COMPANY KIOSK - REQUIRED PACKAGES
 
 # CORE
+sudo
 openbox
 lightdm
 lightdm-gtk-greeter
@@ -19,6 +20,8 @@ jq
 python3-lz4
 libnotify-bin
 libglib2.0-bin
+system-config-printer
+file
 extrepo
 
 # NETWORK
