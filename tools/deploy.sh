@@ -1,11 +1,12 @@
 #!/bin/bash
-
-set -u
+set -Eeuo pipefail
 
 KIOSK="/opt/kiosk"
 DESKTOP="$KIOSK/desktop"
-CONFIG="$HOME/.config"
 MANIFEST="$KIOSK/tools/manifest.list"
+USER_HOME="/home/cpcompany"
+CONFIG="$USER_HOME/.config"
+LOCAL_SHARE="$USER_HOME/.local/share"
 
 echo
 echo "========================================"
@@ -13,450 +14,238 @@ echo " CP COMPANY - DESKTOP DEPLOY"
 echo "========================================"
 echo
 
-
-# --------------------------------------------------
-# CHECK MANIFEST
-# --------------------------------------------------
-
-if [[ ! -f "$MANIFEST" ]]; then
-    echo "ERROR: Missing package manifest:"
-    echo "       $MANIFEST"
+if [[ "$EUID" -eq 0 || "$(id -un)" != "cpcompany" ]]; then
+    echo "ERROR: Run deploy.sh as cpcompany, without sudo."
     exit 1
 fi
 
+[[ -d "$KIOSK" ]] || { echo "ERROR: Repository not found: $KIOSK"; exit 1; }
+[[ -f "$MANIFEST" ]] || { echo "ERROR: Missing manifest: $MANIFEST"; exit 1; }
+[[ -d "$USER_HOME" ]] || { echo "ERROR: Missing home directory: $USER_HOME"; exit 1; }
 
-# --------------------------------------------------
-# RESTORE KIOSK PERMISSIONS
-# --------------------------------------------------
+export HOME="$USER_HOME"
 
-echo "Restoring kiosk permissions..."
-
-if ! sudo chmod -R a+rX "$KIOSK"; then
-    echo "ERROR: Could not restore kiosk permissions."
-    exit 1
-fi
-
-if ! sudo find "$KIOSK" -type f -name '*.sh' -exec chmod a+rx {} +; then
-    echo "ERROR: Could not make shell scripts executable."
-    exit 1
-fi
-
-echo "  OK       Directory and file permissions"
-echo "  OK       Shell scripts executable"
+echo "User:     cpcompany"
+echo "Home:     $HOME"
+echo "Hostname: $(hostnamectl --static 2>/dev/null || hostname)"
 echo
 
+sudo -v || {
+    echo "ERROR: cpcompany sudo access is unavailable. Run bootstrap and log in again."
+    exit 1
+}
+
+# Restore repository read/execute access without changing tracked file modes.
+sudo chmod -R a+rX "$KIOSK"
+sudo find "$KIOSK" -type f -name '*.sh' -exec chmod a+rx {} +
+
 # --------------------------------------------------
-# CHECK REQUIRED PACKAGES
+# REQUIRED PACKAGES
 # --------------------------------------------------
 
 echo "Checking required packages..."
-echo
-
 missing_packages=()
-failed_packages=()
 
-while IFS= read -r package; do
-
-    # Ignore empty lines and comments
-    [[ -z "$package" ]] && continue
-    [[ "$package" =~ ^[[:space:]]*# ]] && continue
-
-    if dpkg-query -W -f='${Status}' "$package" 2>/dev/null \
-        | grep -q "install ok installed"; then
-
+while IFS= read -r package || [[ -n "$package" ]]; do
+    [[ -z "$package" || "$package" =~ ^[[:space:]]*# ]] && continue
+    if dpkg-query -W -f='\${Status}' "$package" 2>/dev/null | grep -q "install ok installed"; then
         echo "  OK       $package"
-
     else
-
         echo "  MISSING  $package"
         missing_packages+=("$package")
-
     fi
-
 done < "$MANIFEST"
 
-echo
-
-
-# --------------------------------------------------
-# INSTALL MISSING PACKAGES
-# --------------------------------------------------
-
-if [[ "${#missing_packages[@]}" -gt 0 ]]; then
-
-    echo "========================================"
-    echo " INSTALLING MISSING PACKAGES"
-    echo "========================================"
+if [[ "\${#missing_packages[@]}" -gt 0 ]]; then
     echo
-
-    echo "Missing packages: ${#missing_packages[@]}"
-    echo
-
-    if ! sudo apt-get update; then
-
-        echo
-        echo "ERROR: apt-get update failed."
-        echo "Deployment aborted."
-        exit 1
-
-    fi
-
-    for package in "${missing_packages[@]}"; do
-
-        echo
-        echo "----------------------------------------"
-        echo "Installing: $package"
-        echo "----------------------------------------"
-
-        if sudo apt-get install -y "$package"; then
-
-            echo "  OK       $package"
-
-        else
-
-            echo "  FAILED   $package"
-            failed_packages+=("$package")
-
-        fi
-
-    done
-
+    echo "Installing missing packages..."
+    sudo apt-get update
+    sudo apt-get install -y "\${missing_packages[@]}"
 else
-
-    echo "All required packages are already installed."
-
+    echo "All required packages are installed."
 fi
+
+# --------------------------------------------------
+# INSTALLERS
+# --------------------------------------------------
 
 echo
-
-
-# --------------------------------------------------
-# STOP IF PACKAGE INSTALLATION FAILED
-# --------------------------------------------------
-
-if [[ "${#failed_packages[@]}" -gt 0 ]]; then
-
-    echo "========================================"
-    echo " PACKAGE INSTALLATION FAILED"
-    echo "========================================"
-    echo
-
-    echo "The following packages failed:"
-    echo
-
-    for package in "${failed_packages[@]}"; do
-        echo "  FAILED   $package"
-    done
-
-    echo
-    echo "Deployment aborted."
-    echo "No reboot will be performed."
-    echo
-
-    exit 1
-
-fi
-
-
-# --------------------------------------------------
-# RUN OPTIONAL INSTALLERS
-# --------------------------------------------------
-
 echo "========================================"
 echo " RUNNING INSTALLERS"
 echo "========================================"
-echo
 
-installer_error=0
-
-if [[ -d "$KIOSK/installers" ]]; then
-
-    while IFS= read -r installer; do
-
-        echo
-        echo "----------------------------------------"
-        echo "Installer: $(basename "$installer")"
-        echo "----------------------------------------"
-
-        if "$installer"; then
-
-            echo "  OK       $(basename "$installer")"
-
-        else
-
-            echo "  FAILED   $(basename "$installer")"
-            installer_error=1
-
-        fi
-
-    done < <(find "$KIOSK/installers" -maxdepth 1 -type f -name '*.sh' -print | sort)
-
-else
-
-    echo "No installers directory found."
-    echo "Skipping optional installers."
-
-fi
-
-echo
-
-
-# --------------------------------------------------
-# STOP IF AN INSTALLER FAILED
-# --------------------------------------------------
-
-if [[ "$installer_error" -ne 0 ]]; then
-
-    echo "========================================"
-    echo " INSTALLER ERROR"
-    echo "========================================"
-    echo
-
-    echo "One or more installers failed."
-    echo "Deployment aborted."
-    echo "No reboot will be performed."
-    echo
-
+[[ -d "$KIOSK/installers" ]] || {
+    echo "ERROR: Installers directory not found."
     exit 1
+}
 
-fi
-
-
-# --------------------------------------------------
-# CHECK DESKTOP PACKAGE
-# --------------------------------------------------
-
-declare -A COMPONENTS=(
-    ["openbox"]="$CONFIG/openbox"
-    ["polybar"]="$CONFIG/polybar"
-    ["conky"]="$CONFIG/conky"
-    ["remmina"]="$CONFIG/remmina"
-    ["remmina_profiles"]="$HOME/.local/share/remmina"
+mapfile -t installers < <(
+    find "$KIOSK/installers" -maxdepth 1 -type f -name '*.sh' -print | sort
 )
 
-echo "========================================"
-echo " CHECKING DESKTOP PACKAGE"
-echo "========================================"
-echo
+[[ "\${#installers[@]}" -gt 0 ]] || {
+    echo "ERROR: No installers found."
+    exit 1
+}
 
-desktop_error=0
-
-for component in "${!COMPONENTS[@]}"; do
-
-    source="$DESKTOP/$component"
-
-    if [[ ! -d "$source" ]]; then
-
-        echo "  ERROR    Missing:"
-        echo "           $source"
-
-        desktop_error=1
-
+installer_error=0
+for installer in "\${installers[@]}"; do
+    echo
+    echo "----------------------------------------"
+    echo "Installer: $(basename "$installer")"
+    echo "----------------------------------------"
+    if bash "$installer"; then
+        echo "  OK       $(basename "$installer")"
     else
-
-        echo "  OK       $source"
-
+        echo "  FAILED   $(basename "$installer")"
+        installer_error=1
     fi
-
 done
 
-echo
-
-
-# --------------------------------------------------
-# CHECK DESKTOP RUNTIME FILES
-# --------------------------------------------------
-
-if [[ "$desktop_error" -eq 0 ]]; then
-
-    echo "Checking desktop runtime files..."
+if [[ "$installer_error" -ne 0 ]]; then
     echo
-
-    required_files=(
-        "$DESKTOP/openbox/autostart"
-        "$DESKTOP/openbox/start-desktop.sh"
-        "$DESKTOP/polybar/config.ini"
-        "$DESKTOP/polybar/ntfy_listener.sh"
-        "$DESKTOP/polybar/bt-watch.sh"
-        "$DESKTOP/polybar/ytmusic/yt_launcher.sh"
-        "$DESKTOP/polybar/ytmusic/yt_autoplay.sh"
-        "$DESKTOP/conky/conky-left.conf"
-        "$DESKTOP/conky/conky-right.conf"
-    )
-
-    for file in "${required_files[@]}"; do
-
-        if [[ -f "$file" ]]; then
-
-            echo "  OK       $file"
-
-        else
-
-            echo "  ERROR    Missing:"
-            echo "           $file"
-
-            desktop_error=1
-
-        fi
-
-    done
-
-    echo
-
+    echo "ERROR: One or more installers failed."
+    echo "Desktop configuration was not deployed."
+    echo "No reboot will be performed."
+    exit 1
 fi
 
+# --------------------------------------------------
+# VALIDATE DESKTOP PACKAGE BEFORE COPYING
+# --------------------------------------------------
 
-# --------------------------------------------------
-# DEPLOY DESKTOP CONFIGURATION
-# --------------------------------------------------
+declare -A COMPONENT_SOURCES=(
+    ["openbox"]="$DESKTOP/openbox"
+    ["polybar"]="$DESKTOP/polybar"
+    ["conky"]="$DESKTOP/conky"
+    ["remmina"]="$DESKTOP/remmina"
+    ["remmina_profiles"]="$DESKTOP/remmina_profiles"
+)
+
+required_files=(
+    "$DESKTOP/openbox/autostart"
+    "$DESKTOP/polybar/config.ini"
+    "$DESKTOP/polybar/ntfy_listener.sh"
+    "$DESKTOP/polybar/bt-watch.sh"
+    "$DESKTOP/polybar/ytmusic/yt_launcher.sh"
+    "$DESKTOP/polybar/ytmusic/yt_autoplay.sh"
+    "$DESKTOP/conky/conky-left.conf"
+    "$DESKTOP/conky/conky-right.conf"
+)
+
+echo
+echo "Checking packaged desktop files..."
+desktop_error=0
+
+for component in openbox polybar conky remmina remmina_profiles; do
+    source="\${COMPONENT_SOURCES[$component]}"
+    if [[ -d "$source" ]]; then
+        echo "  OK       $source"
+    else
+        echo "  ERROR    Missing directory: $source"
+        desktop_error=1
+    fi
+done
+
+for file in "\${required_files[@]}"; do
+    if [[ -f "$file" ]]; then
+        echo "  OK       $file"
+    else
+        echo "  ERROR    Missing file: $file"
+        desktop_error=1
+    fi
+done
 
 if [[ "$desktop_error" -ne 0 ]]; then
-
-    echo "========================================"
-    echo " DESKTOP PACKAGE INVALID"
-    echo "========================================"
-    echo
-
-    echo "Desktop configuration will NOT be deployed."
-    echo "Deployment aborted."
-    echo "No reboot will be performed."
-    echo
-
+    echo "ERROR: Desktop package validation failed. Nothing was copied."
     exit 1
-
 fi
 
+# --------------------------------------------------
+# DEPLOY CONFIGURATION
+# --------------------------------------------------
 
+echo
 echo "========================================"
 echo " DEPLOYING DESKTOP"
 echo "========================================"
-echo
 
-for component in "${!COMPONENTS[@]}"; do
+mkdir -p "$CONFIG" "$LOCAL_SHARE"
 
-    source="$DESKTOP/$component"
-    destination="${COMPONENTS[$component]}"
+for component in openbox polybar conky remmina remmina_profiles; do
+    source="\${COMPONENT_SOURCES[$component]}"
+    if [[ "$component" == "remmina_profiles" ]]; then
+        destination="$LOCAL_SHARE/remmina"
+    else
+        destination="$CONFIG/$component"
+    fi
 
     echo "Deploying: $component"
     echo "  From: $source"
     echo "  To:   $destination"
 
-    rm -rf "$destination"
+    # Overlay tracked configuration; preserve machine-local files and data.
     mkdir -p "$destination"
-
-    cp -a "$source/." "$destination"
-
-    echo "  OK       $component"
-    echo
-
+    cp -a "$source/." "$destination/"
 done
 
-
 # --------------------------------------------------
-# MAKE DESKTOP SCRIPTS EXECUTABLE
+# RUNTIME SCRIPT PERMISSIONS
 # --------------------------------------------------
 
-echo "Setting executable permissions..."
-
-chmod +x \
-    "$CONFIG/openbox/start-desktop.sh" \
-    "$CONFIG/polybar/ntfy_listener.sh" \
-    "$CONFIG/polybar/bt-watch.sh" \
-    "$CONFIG/polybar/ytmusic/yt_launcher.sh" \
+runtime_scripts=(
+    "$CONFIG/polybar/ntfy_listener.sh"
+    "$CONFIG/polybar/bt-watch.sh"
+    "$CONFIG/polybar/ytmusic/yt_launcher.sh"
     "$CONFIG/polybar/ytmusic/yt_autoplay.sh"
+)
 
-echo "  OK       Desktop scripts"
-echo
-
+chmod +x "\${runtime_scripts[@]}"
 
 # --------------------------------------------------
 # FINAL VALIDATION
 # --------------------------------------------------
 
+echo
 echo "========================================"
 echo " FINAL VALIDATION"
 echo "========================================"
-echo
 
 validation_error=0
+for script in "\${runtime_scripts[@]}"; do
+    if [[ -x "$script" ]]; then
+        echo "  OK       $script"
+    else
+        echo "  ERROR    Not executable: $script"
+        validation_error=1
+    fi
+done
 
-if [[ ! -x "$CONFIG/openbox/start-desktop.sh" ]]; then
-    echo "  ERROR    start-desktop.sh is not executable"
+[[ -f "$CONFIG/openbox/autostart" ]] || {
+    echo "ERROR: Openbox autostart missing."
     validation_error=1
-else
-    echo "  OK       start-desktop.sh"
-fi
+}
+[[ -f "$CONFIG/polybar/config.ini" ]] || {
+    echo "ERROR: Polybar config missing."
+    validation_error=1
+}
+[[ -d "$LOCAL_SHARE/remmina" ]] || {
+    echo "ERROR: Remmina profiles directory missing."
+    validation_error=1
+}
 
-if [[ ! -x "$CONFIG/polybar/ntfy_listener.sh" ]]; then
-    echo "  ERROR    ntfy_listener.sh is not executable"
-    validation_error=1
-else
-    echo "  OK       ntfy_listener.sh"
-fi
-
-if [[ ! -x "$CONFIG/polybar/bt-watch.sh" ]]; then
-    echo "  ERROR    bt-watch.sh is not executable"
-    validation_error=1
-else
-    echo "  OK       bt-watch.sh"
-fi
-
-if [[ ! -x "$CONFIG/polybar/ytmusic/yt_launcher.sh" ]]; then
-    echo "  ERROR    yt_launcher.sh is not executable"
-    validation_error=1
-else
-    echo "  OK       yt_launcher.sh"
-fi
-
-if [[ ! -x "$CONFIG/polybar/ytmusic/yt_autoplay.sh" ]]; then
-    echo "  ERROR    yt_autoplay.sh is not executable"
-    validation_error=1
-else
-    echo "  OK       yt_autoplay.sh"
+if [[ "$validation_error" -ne 0 ]]; then
+    echo "ERROR: Deployment validation failed."
+    echo "No reboot will be performed."
+    exit 1
 fi
 
 echo
-
-
-# --------------------------------------------------
-# ABORT IF FINAL VALIDATION FAILED
-# --------------------------------------------------
-
-if [[ "$validation_error" -ne 0 ]]; then
-
-    echo "========================================"
-    echo " VALIDATION FAILED"
-    echo "========================================"
-    echo
-
-    echo "Deployment is incomplete."
-    echo "No reboot will be performed."
-    echo
-
-    exit 1
-
-fi
-
-
-# --------------------------------------------------
-# COMPLETE
-# --------------------------------------------------
-
 echo "========================================"
 echo " DEPLOYMENT COMPLETE"
 echo "========================================"
 echo
-
-echo "  OK       Required packages"
-echo "  OK       Installers"
-echo "  OK       Desktop configuration"
-echo "  OK       Runtime scripts"
-echo "  OK       Final validation"
-
+echo "Packages, installers and desktop configuration validated."
+echo "No automatic reboot is required."
+echo "Log out and log back in to start the deployed Openbox configuration."
 echo
-echo "All deployment tasks completed successfully."
-echo
-echo "Rebooting system..."
-echo
-
-systemctl reboot
