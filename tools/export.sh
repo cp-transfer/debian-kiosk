@@ -24,7 +24,7 @@ echo "Checking required packages..."
 manifest_error=0
 while IFS= read -r package || [[ -n "$package" ]]; do
     [[ -z "$package" || "$package" =~ ^[[:space:]]*# ]] && continue
-    if dpkg-query -W -f='\${Status}' "$package" 2>/dev/null | grep -q "install ok installed"; then
+    if dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q "install ok installed"; then
         echo "  OK       $package"
     else
         echo "  MISSING  $package"
@@ -48,7 +48,7 @@ declare -A COMPONENTS=(
 echo
 echo "Checking complete runtime directories..."
 for component in openbox polybar conky remmina remmina_profiles; do
-    source="\${COMPONENTS[$component]}"
+    source="${COMPONENTS[$component]}"
     [[ -d "$source" ]] || {
         echo "ERROR: Missing source directory: $source"
         exit 1
@@ -61,7 +61,7 @@ echo "Exporting complete runtime directories..."
 mkdir -p "$DESKTOP"
 
 for component in openbox polybar conky remmina remmina_profiles; do
-    source="\${COMPONENTS[$component]}"
+    source="${COMPONENTS[$component]}"
     destination="$DESKTOP/$component"
     echo "Exporting: $component"
     echo "  From: $source"
