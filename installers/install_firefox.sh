@@ -67,6 +67,29 @@ for file in "${REQUIRED_FILES[@]}"; do
 done
 
 # --------------------------------------------------
+# Protect an existing kiosk profile from redeployment
+# --------------------------------------------------
+
+INSTALL_MARKER="/var/lib/cpcompany/firefox-install.complete"
+
+if [ -f "$INSTALL_MARKER" ] && [ -x "$FIREFOX_DIR/firefox" ] && [ -d "$PROFILE_DIR" ]; then
+    echo "Firefox kiosk installation is already complete."
+    echo "Existing profile will be preserved."
+    "$FIREFOX_DIR/firefox" --version
+    exit 0
+fi
+
+if [ -e "$PROFILE_DIR" ]; then
+    echo "ERROR: Firefox kiosk profile already exists but has no"
+    echo "       completed-install marker:"
+    echo "       $PROFILE_DIR"
+    echo
+    echo "To protect existing Firefox data, this installer will not"
+    echo "delete or replace that profile automatically."
+    exit 1
+fi
+
+# --------------------------------------------------
 # Do not replace Firefox while running
 # --------------------------------------------------
 
@@ -928,6 +951,9 @@ for position, title, url in cur.fetchall():
 conn.close()
 
 PY
+
+mkdir -p "$(dirname "$INSTALL_MARKER")"
+touch "$INSTALL_MARKER"
 
 echo
 echo "========================================"
