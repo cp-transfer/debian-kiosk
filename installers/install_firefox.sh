@@ -26,12 +26,8 @@ echo
 # Requirements
 # --------------------------------------------------
 
-if [ "$EUID" -ne 0 ]; then
-    echo "ERROR: Run this installer as root."
-    echo
-    echo "Example:"
-    echo "  sudo $0"
-    exit 1
+if [[ "$EUID" -ne 0 ]]; then
+    exec sudo bash "$0" "$@"
 fi
 
 if ! id "$KIOSK_USER" >/dev/null 2>&1; then
