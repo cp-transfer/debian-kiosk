@@ -1,0 +1,50 @@
+https://chatgpt.com/share/69e6b033-ed18-83e9-af7c-ec7af2cfdca6
+
+PROMPT:
+
+I’m running a Debian 13 system with Openbox (X11, no desktop environment), a very minimal kiosk-like setup focused on simplicity and fast usability. I’m using Picom (GLX backend) for compositing and Conky for a fullscreen desktop overlay HUD.
+
+Current setup:
+
+Openbox window manager only (no full DE)
+Picom is running with --backend glx -b for transparency
+Conky is split into two instances:
+~/.config/conky/conky-left.conf
+~/.config/conky/conky-right.conf
+Both Conky instances are autostarted via ~/.config/openbox/autostart
+Layout is a transparent full-screen overlay with centered text in left/right halves
+Text color is #F4F4F4
+Goal: minimal, kiosk-like desktop dashboard / HUD
+
+What I already achieved:
+
+Working transparent Conky overlay
+Two-column layout (left and right Conky instances)
+Picom GLX compositor working
+Clean Openbox autostart setup
+
+Next step I want to do:
+I want to upgrade Conky from static text into an interactive-style dashboard.
+
+Specifically:
+
+I want clickable “links” or text triggers inside Conky
+Or ability to click a word/button that runs a command
+Example use cases:
+clicking a word triggers curl to send a notification to ntfy
+clicking a label runs a script or system command
+maybe simulate “buttons” inside Conky
+
+Constraints:
+
+Must stay lightweight (no full desktop environment)
+Must work in Openbox + Conky + Picom only
+Prefer simple X11 tools, scripts, or Conky features
+No heavy frameworks or GUI toolkits unless absolutely necessary
+
+Please suggest:
+
+Whether Conky supports clickable actions natively in this setup
+If not, the cleanest X11-compatible workaround
+Examples of implementing clickable commands (especially curl/ntfy triggers)
+Best practices for keeping this kiosk-like and stable

@@ -1,0 +1,550 @@
+*PPD-Adobe:             "4.3"
+*FormatVersion:         "4.3"
+*FileVersion:           "1.1"
+*LanguageVersion:       English
+*LanguageEncoding:      ISOLatin1
+*PCFileName:            "POS_Printer.ppd"
+*Manufacturer:          "Generic"
+*Product:               "(POS-Printer)"
+*1284DeviceID:          "MFG:Generic;CMD:Generic;MDL:POS-Printer;CLS:PRINTER;"
+*cupsVersion:           1.1
+*cupsManualCopies:      True
+*cupsModelNumber:       100300
+*cupsFilter:            "application/vnd.cups-raster 0 rastertopdt"
+*cupsSNMPSupplies:      False
+*ModelName:             "POS-Printer"
+*ShortNickName:         "POS-Printer"
+*NickName:              "POS-Printer"
+*PSVersion:             "(3010.000) 550"
+*LanguageLevel:         "3"
+*ColorDevice:           False
+*DefaultColorSpace:     Gray
+*FileSystem:            False
+*Throughput:            "1"
+*LandscapeOrientation:  Plus90
+*VariablePaperSize:     True
+*TTRasterizer:          Type42
+
+*OpenUI *PageSize/Media Size: PickOne
+*OrderDependency: 10 AnySetup *PageSize
+*DefaultPageSize: X80MMY200MM
+
+*%PageSize Custom/Custom:                       "<</PageSize[0 0]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+
+*% 50.8mm wide page size note
+*% 50.8mm = 2.0in * 72 = 144 points
+*% use 143 points to cause 5.0 point difference with 52.5mm paper and help CUPS matching algorithm
+*% see CUPS src - gdevcups.c - search "find matching page size"
+*PageSize X50D8MMY30MM/50.8mm * 30mm:          "<</PageSize[143 85]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY40MM/50.8mm * 40mm:          "<</PageSize[143 113]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY50MM/50.8mm * 50mm:          "<</PageSize[143 141]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY60MM/50.8mm * 60mm:          "<</PageSize[143 170]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY70MM/50.8mm * 70mm:          "<</PageSize[143 198]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY80MM/50.8mm * 80mm:          "<</PageSize[143 226]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY90MM/50.8mm * 90mm:          "<</PageSize[143 255]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY100MM/50.8mm * 100mm:        "<</PageSize[143 283]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY110MM/50.8mm * 110mm:        "<</PageSize[143 311]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY120MM/50.8mm * 120mm:        "<</PageSize[143 340]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY130MM/50.8mm * 130mm:        "<</PageSize[143 368]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY140MM/50.8mm * 140mm:        "<</PageSize[143 396]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY150MM/50.8mm * 150mm:        "<</PageSize[143 425]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY160MM/50.8mm * 160mm:        "<</PageSize[143 453]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY170MM/50.8mm * 170mm:        "<</PageSize[143 481]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY180MM/50.8mm * 180mm:        "<</PageSize[143 510]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY190MM/50.8mm * 190mm:        "<</PageSize[143 538]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY200MM/50.8mm * 200mm:        "<</PageSize[143 566]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X50D8MMY2000MM/50.8mm * 2000mm:       "<</PageSize[143 2834]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+
+*PageSize X52D5MMY30MM/52.5mm * 30mm:          "<</PageSize[148 85]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY40MM/52.5mm * 40mm:          "<</PageSize[148 113]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY50MM/52.5mm * 50mm:          "<</PageSize[148 141]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY60MM/52.5mm * 60mm:          "<</PageSize[148 170]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY70MM/52.5mm * 70mm:          "<</PageSize[148 198]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY80MM/52.5mm * 80mm:          "<</PageSize[148 226]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY90MM/52.5mm * 90mm:          "<</PageSize[148 255]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY100MM/52.5mm * 100mm:        "<</PageSize[148 283]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY110MM/52.5mm * 110mm:        "<</PageSize[148 311]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY120MM/52.5mm * 120mm:        "<</PageSize[148 340]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY130MM/52.5mm * 130mm:        "<</PageSize[148 368]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY140MM/52.5mm * 140mm:        "<</PageSize[148 396]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY150MM/52.5mm * 150mm:        "<</PageSize[148 425]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY160MM/52.5mm * 160mm:        "<</PageSize[148 453]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY170MM/52.5mm * 170mm:        "<</PageSize[148 481]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY180MM/52.5mm * 180mm:        "<</PageSize[148 510]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY190MM/52.5mm * 190mm:        "<</PageSize[148 538]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY200MM/52.5mm * 200mm:        "<</PageSize[148 566]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X52D5MMY2000MM/52.5mm * 2000mm:       "<</PageSize[148 2834]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+
+*PageSize X72MMY30MM/72mm * 30mm:              "<</PageSize[204 85]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY40MM/72mm * 40mm:              "<</PageSize[204 113]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY50MM/72mm * 50mm:              "<</PageSize[204 141]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY60MM/72mm * 60mm:              "<</PageSize[204 170]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY70MM/72mm * 70mm:              "<</PageSize[204 198]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY80MM/72mm * 80mm:              "<</PageSize[204 226]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY90MM/72mm * 90mm:              "<</PageSize[204 255]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY100MM/72mm * 100mm:            "<</PageSize[204 283]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY110MM/72mm * 110mm:            "<</PageSize[204 311]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY120MM/72mm * 120mm:            "<</PageSize[204 340]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY130MM/72mm * 130mm:            "<</PageSize[204 368]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY140MM/72mm * 140mm:            "<</PageSize[204 396]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY150MM/72mm * 150mm:            "<</PageSize[204 425]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY160MM/72mm * 160mm:            "<</PageSize[204 453]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY170MM/72mm * 170mm:            "<</PageSize[204 481]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY180MM/72mm * 180mm:            "<</PageSize[204 510]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY190MM/72mm * 190mm:            "<</PageSize[204 538]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY200MM/72mm * 200mm:            "<</PageSize[204 566]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X72MMY2000MM/72mm * 2000mm:           "<</PageSize[204 2834]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+
+*PageSize X80MMY30MM/80mm * 30mm:              "<</PageSize[226 85]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY40MM/80mm * 40mm:              "<</PageSize[226 113]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY50MM/80mm * 50mm:              "<</PageSize[226 141]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY60MM/80mm * 60mm:              "<</PageSize[226 170]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY70MM/80mm * 70mm:              "<</PageSize[226 198]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY80MM/80mm * 80mm:              "<</PageSize[226 226]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY90MM/80mm * 90mm:              "<</PageSize[226 255]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY100MM/80mm * 100mm:            "<</PageSize[226 283]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY110MM/80mm * 110mm:            "<</PageSize[226 311]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY120MM/80mm * 120mm:            "<</PageSize[226 340]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY130MM/80mm * 130mm:            "<</PageSize[226 368]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY140MM/80mm * 140mm:            "<</PageSize[226 396]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY150MM/80mm * 150mm:            "<</PageSize[226 425]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY160MM/80mm * 160mm:            "<</PageSize[226 453]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY170MM/80mm * 170mm:            "<</PageSize[226 481]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY180MM/80mm * 180mm:            "<</PageSize[226 510]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY190MM/80mm * 190mm:            "<</PageSize[226 538]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY200MM/80mm * 200mm:            "<</PageSize[226 566]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageSize X80MMY2000MM/80mm * 2000mm:           "<</PageSize[226 2834]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+
+*% Zoom resolution calculation note
+*% A4 real width = 209mm = 8.23in
+*% Printer real width = 72mm = 576 dots
+*% Printer real resolution = 203dpi
+*% Rendering resolution = floor(576 dots / (8.23in * (1 - zoom)))
+*% 69 = floor(576 / (8.23 * (1 - 0)))
+*% 139 = floor(576 / (8.23 * (1 - .5)))
+*PageSize A4/A4 Fit Width 100%:                "<</PageSize[595 842]/HWResolution[69 69]/ImagingBBox null>>setpagedevice"
+*PageSize A4Zoom90/A4 Fit Width 90%:           "<</PageSize[595 842]/HWResolution[77 77]/ImagingBBox null>>setpagedevice"
+*PageSize A4Zoom80/A4 Fit Width 80%:           "<</PageSize[595 842]/HWResolution[87 87]/ImagingBBox null>>setpagedevice"
+*PageSize A4Zoom70/A4 Fit Width 70%:           "<</PageSize[595 842]/HWResolution[99 99]/ImagingBBox null>>setpagedevice"
+*PageSize A4Zoom60/A4 Fit Width 60%:           "<</PageSize[595 842]/HWResolution[116 116]/ImagingBBox null>>setpagedevice"
+*PageSize A4Zoom50/A4 Fit Width 50%:           "<</PageSize[595 842]/HWResolution[139 139]/ImagingBBox null>>setpagedevice"
+
+*PageSize Letter/Letter Fit Width 100%:        "<</PageSize[612 792]/HWResolution[67 67]/ImagingBBox null>>setpagedevice"
+*PageSize LetterZoom90/Letter Fit Width 90%:   "<</PageSize[612 792]/HWResolution[75 75]/ImagingBBox null>>setpagedevice"
+*PageSize LetterZoom80/Letter Fit Width 80%:   "<</PageSize[612 792]/HWResolution[84 84]/ImagingBBox null>>setpagedevice"
+*PageSize LetterZoom70/Letter Fit Width 70%:   "<</PageSize[612 792]/HWResolution[96 96]/ImagingBBox null>>setpagedevice"
+*PageSize LetterZoom60/Letter Fit Width 60%:   "<</PageSize[612 792]/HWResolution[112 112]/ImagingBBox null>>setpagedevice"
+*PageSize LetterZoom50/Letter Fit Width 50%:   "<</PageSize[612 792]/HWResolution[135 135]/ImagingBBox null>>setpagedevice"
+
+*PageSize Legal/Legal Fit Width 100%:        "<</PageSize[612 1008]/HWResolution[67 67]/ImagingBBox null>>setpagedevice"
+*PageSize LegalZoom90/Legal Fit Width 90%:   "<</PageSize[612 1008]/HWResolution[75 75]/ImagingBBox null>>setpagedevice"
+*PageSize LegalZoom80/Legal Fit Width 80%:   "<</PageSize[612 1008]/HWResolution[84 84]/ImagingBBox null>>setpagedevice"
+*PageSize LegalZoom70/Legal Fit Width 70%:   "<</PageSize[612 1008]/HWResolution[96 96]/ImagingBBox null>>setpagedevice"
+*PageSize LegalZoom60/Legal Fit Width 60%:   "<</PageSize[612 1008]/HWResolution[112 112]/ImagingBBox null>>setpagedevice"
+*PageSize LegalZoom50/Legal Fit Width 50%:   "<</PageSize[612 1008]/HWResolution[135 135]/ImagingBBox null>>setpagedevice"
+*CloseUI: *PageSize
+
+*OpenUI *PageRegion: PickOne
+*OrderDependency: 10 AnySetup *PageRegion
+*DefaultPageRegion: X80MMY200MM
+
+*%PageRegion Custom/Custom:                         "<</PageSize[0 0]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+
+*PageRegion X50D8MMY30MM/50.8mm * 30mm:            "<</PageSize[143 85]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY40MM/50.8mm * 40mm:            "<</PageSize[143 113]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY50MM/50.8mm * 50mm:            "<</PageSize[143 141]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY60MM/50.8mm * 60mm:            "<</PageSize[143 170]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY70MM/50.8mm * 70mm:            "<</PageSize[143 198]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY80MM/50.8mm * 80mm:            "<</PageSize[143 226]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY90MM/50.8mm * 90mm:            "<</PageSize[143 255]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY100MM/50.8mm * 100mm:          "<</PageSize[143 283]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY110MM/50.8mm * 110mm:          "<</PageSize[143 311]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY120MM/50.8mm * 120mm:          "<</PageSize[143 340]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY130MM/50.8mm * 130mm:          "<</PageSize[143 368]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY140MM/50.8mm * 140mm:          "<</PageSize[143 396]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY150MM/50.8mm * 150mm:          "<</PageSize[143 425]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY160MM/50.8mm * 160mm:          "<</PageSize[143 453]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY170MM/50.8mm * 170mm:          "<</PageSize[143 481]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY180MM/50.8mm * 180mm:          "<</PageSize[143 510]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY190MM/50.8mm * 190mm:          "<</PageSize[143 538]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY200MM/50.8mm * 200mm:          "<</PageSize[143 566]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X50D8MMY2000MM/50.8mm * 2000mm:         "<</PageSize[143 2834]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+
+*PageRegion X52D5MMY30MM/52.5mm * 30mm:          "<</PageSize[148 85]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY40MM/52.5mm * 40mm:          "<</PageSize[148 113]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY50MM/52.5mm * 50mm:          "<</PageSize[148 141]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY60MM/52.5mm * 60mm:          "<</PageSize[148 170]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY70MM/52.5mm * 70mm:          "<</PageSize[148 198]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY80MM/52.5mm * 80mm:          "<</PageSize[148 226]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY90MM/52.5mm * 90mm:          "<</PageSize[148 255]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY100MM/52.5mm * 100mm:        "<</PageSize[148 283]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY110MM/52.5mm * 110mm:        "<</PageSize[148 311]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY120MM/52.5mm * 120mm:        "<</PageSize[148 340]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY130MM/52.5mm * 130mm:        "<</PageSize[148 368]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY140MM/52.5mm * 140mm:        "<</PageSize[148 396]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY150MM/52.5mm * 150mm:        "<</PageSize[148 425]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY160MM/52.5mm * 160mm:        "<</PageSize[148 453]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY170MM/52.5mm * 170mm:        "<</PageSize[148 481]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY180MM/52.5mm * 180mm:        "<</PageSize[148 510]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY190MM/52.5mm * 190mm:        "<</PageSize[148 538]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY200MM/52.5mm * 200mm:        "<</PageSize[148 566]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X52D5MMY2000MM/52.5mm * 2000mm:       "<</PageSize[148 2834]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+
+*PageRegion X72MMY30MM/72mm * 30mm:              "<</PageSize[204 85]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY40MM/72mm * 40mm:              "<</PageSize[204 113]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY50MM/72mm * 50mm:              "<</PageSize[204 141]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY60MM/72mm * 60mm:              "<</PageSize[204 170]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY70MM/72mm * 70mm:              "<</PageSize[204 198]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY80MM/72mm * 80mm:              "<</PageSize[204 226]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY90MM/72mm * 90mm:              "<</PageSize[204 255]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY100MM/72mm * 100mm:            "<</PageSize[204 283]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY110MM/72mm * 110mm:            "<</PageSize[204 311]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY120MM/72mm * 120mm:            "<</PageSize[204 340]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY130MM/72mm * 130mm:            "<</PageSize[204 368]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY140MM/72mm * 140mm:            "<</PageSize[204 396]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY150MM/72mm * 150mm:            "<</PageSize[204 425]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY160MM/72mm * 160mm:            "<</PageSize[204 453]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY170MM/72mm * 170mm:            "<</PageSize[204 481]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY180MM/72mm * 180mm:            "<</PageSize[204 510]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY190MM/72mm * 190mm:            "<</PageSize[204 538]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY200MM/72mm * 200mm:            "<</PageSize[204 566]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X72MMY2000MM/72mm * 2000mm:           "<</PageSize[204 2834]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+
+*PageRegion X80MMY30MM/80mm * 30mm:              "<</PageSize[226 85]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY40MM/80mm * 40mm:              "<</PageSize[226 113]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY50MM/80mm * 50mm:              "<</PageSize[226 141]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY60MM/80mm * 60mm:              "<</PageSize[226 170]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY70MM/80mm * 70mm:              "<</PageSize[226 198]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY80MM/80mm * 80mm:              "<</PageSize[226 226]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY90MM/80mm * 90mm:              "<</PageSize[226 255]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY100MM/80mm * 100mm:            "<</PageSize[226 283]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY110MM/80mm * 110mm:            "<</PageSize[226 311]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY120MM/80mm * 120mm:            "<</PageSize[226 340]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY130MM/80mm * 130mm:            "<</PageSize[226 368]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY140MM/80mm * 140mm:            "<</PageSize[226 396]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY150MM/80mm * 150mm:            "<</PageSize[226 425]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY160MM/80mm * 160mm:            "<</PageSize[226 453]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY170MM/80mm * 170mm:            "<</PageSize[226 481]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY180MM/80mm * 180mm:            "<</PageSize[226 510]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY190MM/80mm * 190mm:            "<</PageSize[226 538]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY200MM/80mm * 200mm:            "<</PageSize[226 566]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*PageRegion X80MMY2000MM/80mm * 2000mm:           "<</PageSize[226 2834]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+
+*PageRegion A4/A4 Fit Width 100%:                "<</PageSize[595 842]/HWResolution[69 69]/ImagingBBox null>>setpagedevice"
+*PageRegion A4Zoom90/A4 Fit Width 90%:           "<</PageSize[595 842]/HWResolution[77 77]/ImagingBBox null>>setpagedevice"
+*PageRegion A4Zoom80/A4 Fit Width 80%:           "<</PageSize[595 842]/HWResolution[87 87]/ImagingBBox null>>setpagedevice"
+*PageRegion A4Zoom70/A4 Fit Width 70%:           "<</PageSize[595 842]/HWResolution[99 99]/ImagingBBox null>>setpagedevice"
+*PageRegion A4Zoom60/A4 Fit Width 60%:           "<</PageSize[595 842]/HWResolution[116 116]/ImagingBBox null>>setpagedevice"
+*PageRegion A4Zoom50/A4 Fit Width 50%:           "<</PageSize[595 842]/HWResolution[139 139]/ImagingBBox null>>setpagedevice"
+
+*PageRegion Letter/Letter Fit Width 100%:        "<</PageSize[612 792]/HWResolution[67 67]/ImagingBBox null>>setpagedevice"
+*PageRegion LetterZoom90/Letter Fit Width 90%:   "<</PageSize[612 792]/HWResolution[75 75]/ImagingBBox null>>setpagedevice"
+*PageRegion LetterZoom80/Letter Fit Width 80%:   "<</PageSize[612 792]/HWResolution[84 84]/ImagingBBox null>>setpagedevice"
+*PageRegion LetterZoom70/Letter Fit Width 70%:   "<</PageSize[612 792]/HWResolution[96 96]/ImagingBBox null>>setpagedevice"
+*PageRegion LetterZoom60/Letter Fit Width 60%:   "<</PageSize[612 792]/HWResolution[112 112]/ImagingBBox null>>setpagedevice"
+*PageRegion LetterZoom50/Letter Fit Width 50%:   "<</PageSize[612 792]/HWResolution[135 135]/ImagingBBox null>>setpagedevice"
+
+*PageRegion Legal/Legal Fit Width 100%:          "<</PageSize[612 1008]/HWResolution[67 67]/ImagingBBox null>>setpagedevice"
+*PageRegion LegalZoom90/Legal Fit Width 90%:     "<</PageSize[612 1008]/HWResolution[75 75]/ImagingBBox null>>setpagedevice"
+*PageRegion LegalZoom80/Legal Fit Width 80%:     "<</PageSize[612 1008]/HWResolution[84 84]/ImagingBBox null>>setpagedevice"
+*PageRegion LegalZoom70/Legal Fit Width 70%:     "<</PageSize[612 1008]/HWResolution[96 96]/ImagingBBox null>>setpagedevice"
+*PageRegion LegalZoom60/Legal Fit Width 60%:     "<</PageSize[612 1008]/HWResolution[112 112]/ImagingBBox null>>setpagedevice"
+*PageRegion LegalZoom50/Legal Fit Width 50%:     "<</PageSize[612 1008]/HWResolution[135 135]/ImagingBBox null>>setpagedevice"
+*CloseUI: *PageRegion
+
+*DefaultImageableArea: X80MMY200MM
+
+*%ImageableArea Custom:              "0.0 0.0 0.0 0.0"
+
+*ImageableArea X50D8MMY30MM:        "0.0 0.0 143.0 85.0"
+*ImageableArea X50D8MMY40MM:        "0.0 0.0 143.0 113.0"
+*ImageableArea X50D8MMY50MM:        "0.0 0.0 143.0 141.0"
+*ImageableArea X50D8MMY60MM:        "0.0 0.0 143.0 170.0"
+*ImageableArea X50D8MMY70MM:        "0.0 0.0 143.0 198.0"
+*ImageableArea X50D8MMY80MM:        "0.0 0.0 143.0 226.0"
+*ImageableArea X50D8MMY90MM:        "0.0 0.0 143.0 255.0"
+*ImageableArea X50D8MMY100MM:       "0.0 0.0 143.0 283.0"
+*ImageableArea X50D8MMY110MM:       "0.0 0.0 143.0 311.0"
+*ImageableArea X50D8MMY120MM:       "0.0 0.0 143.0 340.0"
+*ImageableArea X50D8MMY130MM:       "0.0 0.0 143.0 368.0"
+*ImageableArea X50D8MMY140MM:       "0.0 0.0 143.0 396.0"
+*ImageableArea X50D8MMY150MM:       "0.0 0.0 143.0 425.0"
+*ImageableArea X50D8MMY160MM:       "0.0 0.0 143.0 453.0"
+*ImageableArea X50D8MMY170MM:       "0.0 0.0 143.0 481.0"
+*ImageableArea X50D8MMY180MM:       "0.0 0.0 143.0 510.0"
+*ImageableArea X50D8MMY190MM:       "0.0 0.0 143.0 538.0"
+*ImageableArea X50D8MMY200MM:       "0.0 0.0 143.0 566.0"
+*ImageableArea X50D8MMY2000MM:      "0.0 0.0 143.0 2834.0"
+
+*ImageableArea X52D5MMY30MM:        "0.0 0.0 148.0 85.0"
+*ImageableArea X52D5MMY40MM:        "0.0 0.0 148.0 113.0"
+*ImageableArea X52D5MMY50MM:        "0.0 0.0 148.0 141.0"
+*ImageableArea X52D5MMY60MM:        "0.0 0.0 148.0 170.0"
+*ImageableArea X52D5MMY70MM:        "0.0 0.0 148.0 198.0"
+*ImageableArea X52D5MMY80MM:        "0.0 0.0 148.0 226.0"
+*ImageableArea X52D5MMY90MM:        "0.0 0.0 148.0 255.0"
+*ImageableArea X52D5MMY100MM:       "0.0 0.0 148.0 283.0"
+*ImageableArea X52D5MMY110MM:       "0.0 0.0 148.0 311.0"
+*ImageableArea X52D5MMY120MM:       "0.0 0.0 148.0 340.0"
+*ImageableArea X52D5MMY130MM:       "0.0 0.0 148.0 368.0"
+*ImageableArea X52D5MMY140MM:       "0.0 0.0 148.0 396.0"
+*ImageableArea X52D5MMY150MM:       "0.0 0.0 148.0 425.0"
+*ImageableArea X52D5MMY160MM:       "0.0 0.0 148.0 453.0"
+*ImageableArea X52D5MMY170MM:       "0.0 0.0 148.0 481.0"
+*ImageableArea X52D5MMY180MM:       "0.0 0.0 148.0 510.0"
+*ImageableArea X52D5MMY190MM:       "0.0 0.0 148.0 538.0"
+*ImageableArea X52D5MMY200MM:       "0.0 0.0 148.0 566.0"
+*ImageableArea X52D5MMY2000MM:      "0.0 0.0 148.0 2834.0"
+
+*ImageableArea X72MMY30MM:          "0.0 0.0 204.0 85.0"
+*ImageableArea X72MMY40MM:          "0.0 0.0 204.0 113.0"
+*ImageableArea X72MMY50MM:          "0.0 0.0 204.0 141.0"
+*ImageableArea X72MMY60MM:          "0.0 0.0 204.0 170.0"
+*ImageableArea X72MMY70MM:          "0.0 0.0 204.0 198.0"
+*ImageableArea X72MMY80MM:          "0.0 0.0 204.0 226.0"
+*ImageableArea X72MMY90MM:          "0.0 0.0 204.0 255.0"
+*ImageableArea X72MMY100MM:         "0.0 0.0 204.0 283.0"
+*ImageableArea X72MMY110MM:         "0.0 0.0 204.0 311.0"
+*ImageableArea X72MMY120MM:         "0.0 0.0 204.0 340.0"
+*ImageableArea X72MMY130MM:         "0.0 0.0 204.0 368.0"
+*ImageableArea X72MMY140MM:         "0.0 0.0 204.0 396.0"
+*ImageableArea X72MMY150MM:         "0.0 0.0 204.0 425.0"
+*ImageableArea X72MMY160MM:         "0.0 0.0 204.0 453.0"
+*ImageableArea X72MMY170MM:         "0.0 0.0 204.0 481.0"
+*ImageableArea X72MMY180MM:         "0.0 0.0 204.0 510.0"
+*ImageableArea X72MMY190MM:         "0.0 0.0 204.0 538.0"
+*ImageableArea X72MMY200MM:         "0.0 0.0 204.0 566.0"
+*ImageableArea X72MMY2000MM:        "0.0 0.0 204.0 2834.0"
+
+*ImageableArea X80MMY30MM:          "0.0 0.0 226.0 85.0"
+*ImageableArea X80MMY40MM:          "0.0 0.0 226.0 113.0"
+*ImageableArea X80MMY50MM:          "0.0 0.0 226.0 141.0"
+*ImageableArea X80MMY60MM:          "0.0 0.0 226.0 170.0"
+*ImageableArea X80MMY70MM:          "0.0 0.0 226.0 198.0"
+*ImageableArea X80MMY80MM:          "0.0 0.0 226.0 226.0"
+*ImageableArea X80MMY90MM:          "0.0 0.0 226.0 255.0"
+*ImageableArea X80MMY100MM:         "0.0 0.0 226.0 283.0"
+*ImageableArea X80MMY110MM:         "0.0 0.0 226.0 311.0"
+*ImageableArea X80MMY120MM:         "0.0 0.0 226.0 340.0"
+*ImageableArea X80MMY130MM:         "0.0 0.0 226.0 368.0"
+*ImageableArea X80MMY140MM:         "0.0 0.0 226.0 396.0"
+*ImageableArea X80MMY150MM:         "0.0 0.0 226.0 425.0"
+*ImageableArea X80MMY160MM:         "0.0 0.0 226.0 453.0"
+*ImageableArea X80MMY170MM:         "0.0 0.0 226.0 481.0"
+*ImageableArea X80MMY180MM:         "0.0 0.0 226.0 510.0"
+*ImageableArea X80MMY190MM:         "0.0 0.0 226.0 538.0"
+*ImageableArea X80MMY200MM:         "0.0 0.0 226.0 566.0"
+*ImageableArea X80MMY2000MM:        "0.0 0.0 226.0 2834.0"
+
+*ImageableArea A4:                  "0.0 0.0 595.0 842.0"
+*ImageableArea A4Zoom90:            "0.0 0.0 595.0 842.0"
+*ImageableArea A4Zoom80:            "0.0 0.0 595.0 842.0"
+*ImageableArea A4Zoom70:            "0.0 0.0 595.0 842.0"
+*ImageableArea A4Zoom60:            "0.0 0.0 595.0 842.0"
+*ImageableArea A4Zoom50:            "0.0 0.0 595.0 842.0"
+
+*ImageableArea Letter:              "0.0 0.0 612.0 792.0"
+*ImageableArea LetterZoom90:        "0.0 0.0 612.0 792.0"
+*ImageableArea LetterZoom80:        "0.0 0.0 612.0 792.0"
+*ImageableArea LetterZoom70:        "0.0 0.0 612.0 792.0"
+*ImageableArea LetterZoom60:        "0.0 0.0 612.0 792.0"
+*ImageableArea LetterZoom50:        "0.0 0.0 612.0 792.0"
+
+*ImageableArea Legal:               "0.0 0.0 612.0 1008.0"
+*ImageableArea LegalZoom90:         "0.0 0.0 612.0 1008.0"
+*ImageableArea LegalZoom80:         "0.0 0.0 612.0 1008.0"
+*ImageableArea LegalZoom70:         "0.0 0.0 612.0 1008.0"
+*ImageableArea LegalZoom60:         "0.0 0.0 612.0 1008.0"
+*ImageableArea LegalZoom50:         "0.0 0.0 612.0 1008.0"
+
+*DefaultPaperDimension: X80MMY200MM
+
+*%PaperDimension Custom:             "0 0"
+
+*PaperDimension X50D8MMY30MM:       "143 85"
+*PaperDimension X50D8MMY40MM:       "143 113"
+*PaperDimension X50D8MMY50MM:       "143 141"
+*PaperDimension X50D8MMY60MM:       "143 170"
+*PaperDimension X50D8MMY70MM:       "143 198"
+*PaperDimension X50D8MMY80MM:       "143 226"
+*PaperDimension X50D8MMY90MM:       "143 255"
+*PaperDimension X50D8MMY100MM:      "143 283"
+*PaperDimension X50D8MMY110MM:      "143 311"
+*PaperDimension X50D8MMY120MM:      "143 340"
+*PaperDimension X50D8MMY130MM:      "143 368"
+*PaperDimension X50D8MMY140MM:      "143 396"
+*PaperDimension X50D8MMY150MM:      "143 425"
+*PaperDimension X50D8MMY160MM:      "143 453"
+*PaperDimension X50D8MMY170MM:      "143 481"
+*PaperDimension X50D8MMY180MM:      "143 510"
+*PaperDimension X50D8MMY190MM:      "143 538"
+*PaperDimension X50D8MMY200MM:      "143 566"
+*PaperDimension X50D8MMY2000MM:     "143 2834"
+
+*PaperDimension X52D5MMY30MM:       "148 85"
+*PaperDimension X52D5MMY40MM:       "148 113"
+*PaperDimension X52D5MMY50MM:       "148 141"
+*PaperDimension X52D5MMY60MM:       "148 170"
+*PaperDimension X52D5MMY70MM:       "148 198"
+*PaperDimension X52D5MMY80MM:       "148 226"
+*PaperDimension X52D5MMY90MM:       "148 255"
+*PaperDimension X52D5MMY100MM:      "148 283"
+*PaperDimension X52D5MMY110MM:      "148 311"
+*PaperDimension X52D5MMY120MM:      "148 340"
+*PaperDimension X52D5MMY130MM:      "148 368"
+*PaperDimension X52D5MMY140MM:      "148 396"
+*PaperDimension X52D5MMY150MM:      "148 425"
+*PaperDimension X52D5MMY160MM:      "148 453"
+*PaperDimension X52D5MMY170MM:      "148 481"
+*PaperDimension X52D5MMY180MM:      "148 510"
+*PaperDimension X52D5MMY190MM:      "148 538"
+*PaperDimension X52D5MMY200MM:      "148 566"
+*PaperDimension X52D5MMY2000MM:     "148 2834"
+
+*PaperDimension X72MMY30MM:         "204 85"
+*PaperDimension X72MMY40MM:         "204 113"
+*PaperDimension X72MMY50MM:         "204 141"
+*PaperDimension X72MMY60MM:         "204 170"
+*PaperDimension X72MMY70MM:         "204 198"
+*PaperDimension X72MMY80MM:         "204 226"
+*PaperDimension X72MMY90MM:         "204 255"
+*PaperDimension X72MMY100MM:        "204 283"
+*PaperDimension X72MMY110MM:        "204 311"
+*PaperDimension X72MMY120MM:        "204 340"
+*PaperDimension X72MMY130MM:        "204 368"
+*PaperDimension X72MMY140MM:        "204 396"
+*PaperDimension X72MMY150MM:        "204 425"
+*PaperDimension X72MMY160MM:        "204 453"
+*PaperDimension X72MMY170MM:        "204 481"
+*PaperDimension X72MMY180MM:        "204 510"
+*PaperDimension X72MMY190MM:        "204 538"
+*PaperDimension X72MMY200MM:        "204 566"
+*PaperDimension X72MMY2000MM:       "204 2834"
+
+*PaperDimension X80MMY30MM:         "226 85"
+*PaperDimension X80MMY40MM:         "226 113"
+*PaperDimension X80MMY50MM:         "226 141"
+*PaperDimension X80MMY60MM:         "226 170"
+*PaperDimension X80MMY70MM:         "226 198"
+*PaperDimension X80MMY80MM:         "226 226"
+*PaperDimension X80MMY90MM:         "226 255"
+*PaperDimension X80MMY100MM:        "226 283"
+*PaperDimension X80MMY110MM:        "226 311"
+*PaperDimension X80MMY120MM:        "226 340"
+*PaperDimension X80MMY130MM:        "226 368"
+*PaperDimension X80MMY140MM:        "226 396"
+*PaperDimension X80MMY150MM:        "226 425"
+*PaperDimension X80MMY160MM:        "226 453"
+*PaperDimension X80MMY170MM:        "226 481"
+*PaperDimension X80MMY180MM:        "226 510"
+*PaperDimension X80MMY190MM:        "226 538"
+*PaperDimension X80MMY200MM:        "226 566"
+*PaperDimension X80MMY2000MM:       "226 2834"
+
+*PaperDimension A4:                 "595 842"
+*PaperDimension A4Zoom90:           "595 842"
+*PaperDimension A4Zoom80:           "595 842"
+*PaperDimension A4Zoom70:           "595 842"
+*PaperDimension A4Zoom60:           "595 842"
+*PaperDimension A4Zoom50:           "595 842"
+
+*PaperDimension Letter:             "612 792"
+*PaperDimension LetterZoom90:       "612 792"
+*PaperDimension LetterZoom80:       "612 792"
+*PaperDimension LetterZoom70:       "612 792"
+*PaperDimension LetterZoom60:       "612 792"
+*PaperDimension LetterZoom50:       "612 792"
+
+*PaperDimension Legal:              "612 1008"
+*PaperDimension LegalZoom90:        "612 1008"
+*PaperDimension LegalZoom80:        "612 1008"
+*PaperDimension LegalZoom70:        "612 1008"
+*PaperDimension LegalZoom60:        "612 1008"
+*PaperDimension LegalZoom50:        "612 1008"
+
+*MaxMediaWidth:  "226"
+*MaxMediaHeight: "5670"
+*HWMargins:      0 0 0 0
+*CustomPageSize True: "pop pop pop <</PageSize[5 -2 roll]/HWResolution[203 203]/ImagingBBox null>>setpagedevice"
+*ParamCustomPageSize Width:        1 points 72 226
+*ParamCustomPageSize Height:       2 points 72 5670
+*ParamCustomPageSize WidthOffset:  3 points 0 0
+*ParamCustomPageSize HeightOffset: 4 points 0 0
+*ParamCustomPageSize Orientation:  5 int 0 0
+
+*OpenGroup: RPOutputGroup/RP Output Options
+*OpenUI *PrintQuality/1. Print Quality: PickOne
+*DefaultPrintQuality: 2Best
+*PrintQuality 0Normal/Normal: ""
+*PrintQuality 1High/High: ""
+*PrintQuality 2Best/Best: ""
+*CloseUI: *PrintQuality
+
+*OpenUI *FocusArea/2. Focus Area Selection: PickOne
+*DefaultFocusArea: 0Left
+*FocusArea 0Left/Left: ""
+*FocusArea 1Center/Center: ""
+*FocusArea 2Right/Right: ""
+*CloseUI: *FocusArea
+
+*OpenUI *PageType/3. Page Type: PickOne
+*DefaultPageType: 0Variable
+*PageType 0Variable/Variable Length: ""
+*PageType 1Fixed/Fixed Length: ""
+*CloseUI: *PageType
+
+*OpenUI *TopSearch/4. Top Search: PickOne
+*DefaultTopSearch: 0Disable
+*TopSearch 0Disable/Disable: ""
+*TopSearch 1Enable/Enable: ""
+*CloseUI: *TopSearch
+*CloseGroup: RPOutputGroup
+
+*OpenGroup: AlarmGroup/Alarm Options
+*OpenUI *AlarmType/Alarm Type: PickOne
+*DefaultAlarmType: 0NoAlarm
+*AlarmType 0NoAlarm/No Alarm: ""
+*AlarmType 1PageStartAlarm/Page Start Alarm: ""
+*AlarmType 2PageEndAlarm/Page End Alarm: ""
+*AlarmType 3DocStartAlarm/Doc Start Alarm: ""
+*AlarmType 4DocEndAlarm/Doc End Alarm: ""
+*CloseUI: *AlarmType
+*CloseGroup: AlarmGroup
+
+*OpenGroup: CutGroup/Cut Options
+*OpenUI *CutType/Cut Type: PickOne
+*DefaultCutType: 2DocCutMode
+*CutType 0NoCutPage/No Cut: ""
+*CutType 1PageCutMode/Page Cut: ""
+*CutType 2DocCutMode/Document Cut: ""
+*CloseUI: *PageCutType
+*CloseGroup: CutGroup
+
+*OpenGroup: CashDrawerGroup/Cash Drawer Control
+*OpenUI *CashDrawer/1. Cash Drawer: PickOne
+*DefaultCashDrawer: 0DoNotOpenDrawers
+*CashDrawer 0DoNotOpenDrawers/Do Not Open Drawers: ""
+*CashDrawer 1OpenDrawer1/Open Drawer 1: ""
+*CashDrawer 2OpenDrawer2/Open Drawer 2: ""
+*CashDrawer 3OpenDrawer3/Open Drawers 1 and 2: ""
+*CloseUI: *CashDrawer
+
+*OpenUI *CashDrawer1PulseWidth/2. Cash Drawer 1 Pulse Width: PickOne
+*DefaultCashDrawer1PulseWidth: 2Millis200
+*CashDrawer1PulseWidth 0Millis10/10 milliseconds: ""
+*CashDrawer1PulseWidth 1Millis100/100 milliseconds: ""
+*CashDrawer1PulseWidth 2Millis200/200 milliseconds: ""
+*CashDrawer1PulseWidth 3Millis300/300 milliseconds: ""
+*CashDrawer1PulseWidth 4Millis400/400 milliseconds: ""
+*CashDrawer1PulseWidth 5Millis500/500 milliseconds: ""
+*CashDrawer1PulseWidth 6Millis600/600 milliseconds: ""
+*CashDrawer1PulseWidth 7Millis700/700 milliseconds: ""
+*CashDrawer1PulseWidth 8Millis800/800 milliseconds: ""
+*CashDrawer1PulseWidth 9Millis900/900 milliseconds: ""
+*CashDrawer1PulseWidth 10Millis1000/1000 milliseconds: ""
+*CashDrawer1PulseWidth 11Millis1100/1100 milliseconds: ""
+*CashDrawer1PulseWidth 12Millis1200/1200 milliseconds: ""
+*CloseUI: *CashDrawer1PulseWidth
+*CloseGroup: CashDrawerGroup
+
+*% End

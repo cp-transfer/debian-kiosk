@@ -1,0 +1,38 @@
+#
+# These things are run when an Openbox X Session is started.
+# You may place a similar script in $HOME/.config/openbox/autostart
+# to run user-specific things.
+#
+
+# If you want to use GNOME config tools...
+#
+#if test -x /usr/lib/x86_64-linux-gnu/gnome-settings-daemon >/dev/null; then
+#  /usr/lib/x86_64-linux-gnu/gnome-settings-daemon &
+#elif which gnome-settings-daemon >/dev/null 2>&1; then
+#  gnome-settings-daemon &
+#fi
+
+# If you want to use XFCE config tools...
+#
+# xfce-mcs-manager &
+#
+# DESKTOP CONFIG
+# background
+feh --bg-fill /opt/kiosk/wallpapers/wallpaper-column.jpg &
+# polybar utilities
+polybar -c /home/cpcompany/.config/polybar/config.ini top &
+nm-applet &
+# on boot/shutdown notifier
+polybar ntfy &
+curl -d "($(hostname)) Equipo encendido ...$(date '+[%H:%M] %Y-%m-%d')" https://ntfy.sh/CP-APERTURA-CIERRE &
+~/.config/polybar/ntfy_listener.sh &
+# Text Detail on screen
+picom --backend glx -b &
+conky -c ~/.config/conky/conky-left.conf &
+conky -c ~/.config/conky/conky-right.conf &
+# Bluetooth listener
+# Bluetooth audio auto-switch watcher
+~/.config/polybar/bt-watch.sh &
+# Ytmusic launcher embeeded polybar
+~/.config/polybar/ytmusic/yt_launcher.sh
+# Contine
