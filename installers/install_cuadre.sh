@@ -12,6 +12,11 @@ echo "========================================"
 echo " CP COMPANY - CUADRE APP INSTALLER"
 echo "========================================"
 echo
+if [[ "$EUID" -eq 0 || "$(id -un)" != "cpcompany" ]]; then
+    echo "ERROR: Run this installer as cpcompany, never as root."
+    exit 1
+fi
+
 
 # --------------------------------------------------
 # CHECK EXISTING INSTALLATION
