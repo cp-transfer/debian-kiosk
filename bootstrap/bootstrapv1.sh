@@ -39,7 +39,7 @@
 #   Reboot into the Openbox desktop.
 # ============================================================
 
-set -u
+set -Eeuo pipefail
 
 # ------------------------------------------------------------
 # COLORS / OUTPUT
@@ -131,28 +131,18 @@ if ! id cpcompany >/dev/null 2>&1; then
     fail "User cpcompany does not exist"
 fi
 
-ok "User cpcompany found"
+if [ "$(getent passwd cpcompany | cut -d: -f6)" != "/home/cpcompany" ]; then
+    fail "User cpcompany must have /home/cpcompany as its home directory"
+fi
+
+ok "User cpcompany found with /home/cpcompany as home"
+echo "Store hostname: $(hostname)"
+echo "The hostname will not be changed by bootstrap."
 
 mark_done "USER"
 
-# ------------------------------------------------------------
-# PROJECT DIRECTORIES
-# ------------------------------------------------------------
-
-msg "Creating kiosk project directories..."
-
-KIOSK_DIR="$HOME/kiosk"
-
-mkdir -p \
-    "$KIOSK_DIR" \
-    "$KIOSK_DIR/installers" \
-    "$KIOSK_DIR/config" \
-    "$KIOSK_DIR/scripts"
-
-ok "Development kiosk directory ready: $KIOSK_DIR"
-
-mark_done "DIRECTORIES"
-
+# /opt/kiosk is provisioned separately before bootstrap.
+# Do not create project directories under root's HOME.
 # ------------------------------------------------------------
 # APT UPDATE
 # ------------------------------------------------------------
@@ -174,10 +164,12 @@ mark_done "APT_UPDATE"
 msg "Installing base graphical environment..."
 
 apt-get install -y \
+    sudo \
     xorg \
     xinit \
     openbox \
     lightdm \
+    lightdm-gtk-greeter \
     feh \
     picom \
     conky-all \
@@ -547,6 +539,7 @@ ok "JetBrains Mono installed"
 ok "Font Awesome ${FONT_AWESOME_VERSION} installed"
 ok "Font cache refreshed"
 ok "LightDM autologin configured"
+ok "cpcompany sudo access configured"
 ok "cpcompany Openbox session configured"
 ok "Openbox session validated"
 
@@ -555,9 +548,6 @@ echo "Bootstrap state:"
 echo "  $STATE_FILE"
 
 echo
-echo "Development project directory:"
-echo "  $KIOSK_DIR"
-
 echo
 echo "Application installer has NOT been started."
 echo
@@ -568,19 +558,28 @@ echo "The system will now reboot into Openbox."
 echo "============================================================"
 echo
 # ------------------------------------------------------------
-# SUDO
+# SUDO VALIDATION
 # ------------------------------------------------------------
 
-msg "Adding cpcompany to sudo group..."
+msg "Validating sudo access..."
 
-/usr/sbin/usermod -aG sudo cpcompany
-
-if id -nG cpcompany | grep -qw sudo; then
-    ok "cpcompany added to sudo group"
-else
-    fail "Failed to add cpcompany to sudo group"
+if ! command -v sudo >/dev/null 2>&1; then
+    fail "sudo package is not installed"
 fi
 
+if ! getent group sudo >/dev/null 2>&1; then
+    fail "sudo group does not exist"
+fi
+
+if ! id -nG cpcompany | tr ' ' '\n' | grep -qx sudo; then
+    fail "cpcompany is not a member of the sudo group"
+fi
+
+if ! visudo -c >/dev/null; then
+    fail "sudoers configuration is invalid"
+fi
+
+ok "cpcompany is a member of sudo and sudoers syntax is valid"
 mark_done "SUDO"
 
 sleep 5
