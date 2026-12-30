@@ -1,85 +1,165 @@
 #!/bin/bash
+
 set -Eeuo pipefail
+
+# ============================================================
+# CP COMPANY - DESKTOP CONFIGURATION EXPORT
+#
+# Copies the development machine's desktop configuration
+# into the kiosk repository.
+#
+# This script does not install or validate Debian packages.
+# It does not modify the active desktop configuration.
+# ============================================================
 
 KIOSK="/opt/kiosk"
 DESKTOP="$KIOSK/desktop"
-MANIFEST="$KIOSK/tools/manifest.list"
-USER_HOME="/home/cpcompany"
+
+# ------------------------------------------------------------
+# OUTPUT
+# ------------------------------------------------------------
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+NC='\033[0m'
+
+ok() {
+    echo -e "${GREEN}[✓] $1${NC}"
+}
+
+fail() {
+    echo -e "${RED}[✗] $1${NC}"
+    exit 1
+}
+
+# ------------------------------------------------------------
+# CHECK PROJECT DIRECTORY
+# ------------------------------------------------------------
 
 echo
-echo "========================================"
-echo " CP COMPANY - DESKTOP EXPORT"
-echo "========================================"
+echo "============================================================"
+echo "              CP COMPANY - DESKTOP EXPORT"
+echo "============================================================"
 echo
 
-if [[ "$EUID" -eq 0 || "$(id -un)" != "cpcompany" ]]; then
-    echo "ERROR: Run export.sh directly as cpcompany, without sudo."
-    exit 1
+if [ ! -d "$KIOSK" ]; then
+    fail "Kiosk project directory not found: $KIOSK"
 fi
 
-[[ -d "$KIOSK" ]] || { echo "ERROR: Repository not found: $KIOSK"; exit 1; }
-[[ -f "$MANIFEST" ]] || { echo "ERROR: Missing manifest: $MANIFEST"; exit 1; }
+# ------------------------------------------------------------
+# SOURCE / DESTINATION MAPPINGS
+# ------------------------------------------------------------
 
-echo "Checking required packages..."
-manifest_error=0
-while IFS= read -r package || [[ -n "$package" ]]; do
-    [[ -z "$package" || "$package" =~ ^[[:space:]]*# ]] && continue
-    if dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -q "install ok installed"; then
-        echo "  OK       $package"
-    else
-        echo "  MISSING  $package"
-        manifest_error=1
-    fi
-done < "$MANIFEST"
-
-if [[ "$manifest_error" -ne 0 ]]; then
-    echo "ERROR: Install missing manifest packages before exporting."
-    exit 1
-fi
-
-declare -A COMPONENTS=(
-    ["openbox"]="$USER_HOME/.config/openbox"
-    ["polybar"]="$USER_HOME/.config/polybar"
-    ["conky"]="$USER_HOME/.config/conky"
-    ["remmina"]="$USER_HOME/.config/remmina"
-    ["remmina_profiles"]="$USER_HOME/.local/share/remmina"
+COMPONENTS=(
+    "openbox"
+    "polybar"
+    "conky"
+    "remmina"
+    "remmina_profiles"
 )
 
+component_source() {
+    case "$1" in
+        openbox)          echo "$HOME/.config/openbox" ;;
+        polybar)          echo "$HOME/.config/polybar" ;;
+        conky)            echo "$HOME/.config/conky" ;;
+        remmina)          echo "$HOME/.config/remmina" ;;
+        remmina_profiles) echo "$HOME/.local/share/remmina" ;;
+        *) return 1 ;;
+    esac
+}
+
+# ------------------------------------------------------------
+# VALIDATE SOURCE DIRECTORIES
+# ------------------------------------------------------------
+
+echo "Checking desktop source directories..."
 echo
-echo "Checking complete runtime directories..."
-for component in openbox polybar conky remmina remmina_profiles; do
-    source="${COMPONENTS[$component]}"
-    [[ -d "$source" ]] || {
-        echo "ERROR: Missing source directory: $source"
-        exit 1
-    }
-    echo "  OK       $source"
+
+SOURCE_ERROR=0
+
+for component in "${COMPONENTS[@]}"; do
+
+    source="$(component_source "$component")"
+
+    if [ -d "$source" ]; then
+        ok "$source"
+    else
+        echo "ERROR: Missing source directory:"
+        echo "       $source"
+        SOURCE_ERROR=1
+    fi
+
 done
 
+if [ "$SOURCE_ERROR" -ne 0 ]; then
+    fail "Export cancelled. One or more source directories are missing."
+fi
+
+# ------------------------------------------------------------
+# EXPORT DESKTOP CONFIGURATION
+# ------------------------------------------------------------
+
 echo
-echo "Exporting complete runtime directories..."
+echo "Exporting desktop configuration..."
+echo
+
 mkdir -p "$DESKTOP"
 
-for component in openbox polybar conky remmina remmina_profiles; do
-    source="${COMPONENTS[$component]}"
-    destination="$DESKTOP/$component"
-    echo "Exporting: $component"
-    echo "  From: $source"
-    echo "  To:   $destination"
+EXPORT_ERROR=0
 
-    # Replace only the packaged copy; never modify live configuration.
-    rm -rf "$destination"
-    mkdir -p "$destination"
-    cp -a "$source/." "$destination/"
+for component in "${COMPONENTS[@]}"; do
+
+    source="$(component_source "$component")"
+    destination="$DESKTOP/$component"
+
+    echo "----------------------------------------"
+    echo "Component: $component"
+    echo "From:      $source"
+    echo "To:        $destination"
+    echo "----------------------------------------"
+
+    if rm -rf "$destination" \
+        && mkdir -p "$destination" \
+        && cp -a "$source/." "$destination/"; then
+
+        ok "$component exported"
+
+    else
+
+        echo "ERROR: Failed to export $component"
+        EXPORT_ERROR=1
+
+    fi
+
+    echo
+
 done
 
+if [ "$EXPORT_ERROR" -ne 0 ]; then
+    fail "One or more desktop components could not be exported."
+fi
+
+# ------------------------------------------------------------
+# FINAL SUMMARY
+# ------------------------------------------------------------
+
 echo
-echo "========================================"
-echo " EXPORT COMPLETE"
-echo "========================================"
+echo "============================================================"
+echo "                  EXPORT COMPLETE"
+echo "============================================================"
 echo
-echo "Validated manifest: $(basename "$MANIFEST")"
+
+ok "Openbox configuration exported"
+ok "Polybar configuration exported"
+ok "Conky configuration exported"
+ok "Remmina configuration exported"
+ok "Remmina profiles exported"
+
+echo
 echo "Desktop package:"
 find "$DESKTOP" -maxdepth 2 -print | sort
+
 echo
-echo "Live configuration was not modified."
+echo "Export completed successfully."
+echo

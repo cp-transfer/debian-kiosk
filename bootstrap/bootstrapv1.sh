@@ -8,38 +8,11 @@
 #   Establish the base graphical environment for CP COMPANY
 #   store computers.
 #
-# This version installs/configures:
-#   - Xorg
-#   - Openbox
-#   - LightDM
-#   - Feh
-#   - Picom
-#   - Conky
-#   - Polybar
-#   - X11 utilities
-#   - Network/audio/brightness utilities
-#   - Noto fonts
-#   - JetBrains Mono
-#   - Font Awesome 6.5.1
-#   - LightDM automatic login
-#   - AccountsService Openbox session
-#
-# This version does NOT configure:
-#   - Wallpaper
-#   - Polybar
-#   - Conky
-#   - Picom
-#   - Applications
-#   - Printer
-#   - Tailscale
-#   - Remmina
-#   - LocalSend
-#
 # Final action:
-#   Reboot into the Openbox desktop.
+#   Reboot into an unconfigured Openbox desktop.
 # ============================================================
 
-set -Eeuo pipefail
+set -u
 
 # ------------------------------------------------------------
 # COLORS / OUTPUT
@@ -69,9 +42,18 @@ fail() {
 }
 
 # ------------------------------------------------------------
+# ROOT CHECK
+# ------------------------------------------------------------
+
+if [ "$EUID" -ne 0 ]; then
+    fail "Run this script as root: sudo ./bootstrapv1.sh"
+fi
+
+# ------------------------------------------------------------
 # STATE
 # ------------------------------------------------------------
 
+KIOSK_DIR="/opt/kiosk"
 STATE_DIR="/var/lib/cpcompany"
 STATE_FILE="$STATE_DIR/bootstrap.state"
 
@@ -81,21 +63,9 @@ mark_done() {
     local stage="$1"
 
     touch "$STATE_FILE"
-
-    # Remove an existing entry for this stage.
     sed -i "/^${stage}=done$/d" "$STATE_FILE"
-
-    # Add the successful stage.
     echo "${stage}=done" >> "$STATE_FILE"
 }
-
-# ------------------------------------------------------------
-# ROOT CHECK
-# ------------------------------------------------------------
-
-if [ "$EUID" -ne 0 ]; then
-    fail "Run this script as root: sudo ./bootstrap.sh"
-fi
 
 # ------------------------------------------------------------
 # OS CHECK
@@ -118,7 +88,6 @@ if [ "${VERSION_CODENAME:-}" != "trixie" ]; then
 fi
 
 ok "Debian 13 (trixie) verified"
-
 mark_done "OS"
 
 # ------------------------------------------------------------
@@ -131,18 +100,24 @@ if ! id cpcompany >/dev/null 2>&1; then
     fail "User cpcompany does not exist"
 fi
 
-if [ "$(getent passwd cpcompany | cut -d: -f6)" != "/home/cpcompany" ]; then
-    fail "User cpcompany must have /home/cpcompany as its home directory"
-fi
-
-ok "User cpcompany found with /home/cpcompany as home"
-echo "Store hostname: $(hostname)"
-echo "The hostname will not be changed by bootstrap."
-
+ok "User cpcompany found"
 mark_done "USER"
 
-# /opt/kiosk is provisioned separately before bootstrap.
-# Do not create project directories under root's HOME.
+# ------------------------------------------------------------
+# PROJECT DIRECTORY
+# ------------------------------------------------------------
+
+msg "Checking kiosk project directory..."
+
+mkdir -p \
+    "$KIOSK_DIR" \
+    "$KIOSK_DIR/installers" \
+    "$KIOSK_DIR/config" \
+    "$KIOSK_DIR/scripts"
+
+ok "Kiosk project directory ready: $KIOSK_DIR"
+mark_done "DIRECTORIES"
+
 # ------------------------------------------------------------
 # APT UPDATE
 # ------------------------------------------------------------
@@ -163,13 +138,12 @@ mark_done "APT_UPDATE"
 
 msg "Installing base graphical environment..."
 
-apt-get install -y \
+if ! apt-get install -y \
     sudo \
     xorg \
     xinit \
     openbox \
     lightdm \
-    lightdm-gtk-greeter \
     feh \
     picom \
     conky-all \
@@ -192,26 +166,19 @@ apt-get install -y \
     usbutils \
     procps \
     psmisc \
-    extrepo
+    extrepo; then
 
-if [ $? -ne 0 ]; then
     fail "Base graphical package installation failed"
 fi
 
-ok "X11/Openbox/LightDM base installed"
-ok "Feh installed"
-ok "Picom installed"
-ok "Conky installed"
-ok "Polybar installed"
-ok "X utilities installed"
-
+ok "Base graphical packages installed"
 mark_done "BASE_PACKAGES"
 
-echo
-echo "========================================"
-echo " CONFIGURING EXTREPO"
-echo "========================================"
-echo
+# ------------------------------------------------------------
+# CONFIGURE EXTREPO
+# ------------------------------------------------------------
+
+msg "Configuring extrepo..."
 
 cat > /etc/extrepo/config.yaml <<'EOF'
 ---
@@ -226,8 +193,12 @@ enabled_policies:
 - non-free
 EOF
 
-echo "OK: /etc/extrepo/config.yaml configured"
-grep -A3 '^enabled_policies:' /etc/extrepo/config.yaml
+if ! grep -q '^version: trixie$' /etc/extrepo/config.yaml; then
+    fail "extrepo configuration validation failed"
+fi
+
+ok "extrepo configured"
+mark_done "EXTREPO"
 
 # ------------------------------------------------------------
 # FONTS - DEBIAN PACKAGES
@@ -235,27 +206,23 @@ grep -A3 '^enabled_policies:' /etc/extrepo/config.yaml
 
 msg "Installing Noto fonts..."
 
-apt-get install -y \
+if ! apt-get install -y \
     fonts-noto \
     fonts-noto-mono \
-    fonts-noto-color-emoji
+    fonts-noto-color-emoji; then
 
-if [ $? -ne 0 ]; then
     fail "Noto font installation failed"
 fi
 
-ok "Noto font families installed"
+ok "Noto fonts installed"
 
 msg "Installing JetBrains Mono..."
 
-apt-get install -y fonts-jetbrains-mono
-
-if [ $? -ne 0 ]; then
+if ! apt-get install -y fonts-jetbrains-mono; then
     fail "JetBrains Mono installation failed"
 fi
 
 ok "JetBrains Mono installed"
-
 mark_done "FONTS"
 
 # ------------------------------------------------------------
@@ -275,19 +242,12 @@ mkdir -p "$FONT_AWESOME_DIR"
 FA_TMP_DIR="$(mktemp -d)"
 FA_ZIP="$FA_TMP_DIR/fontawesome.zip"
 
-if wget -q --show-progress \
-    -O "$FA_ZIP" \
-    "$FONT_AWESOME_URL"; then
-
-    ok "Font Awesome archive downloaded"
-else
+if ! wget -q --show-progress -O "$FA_ZIP" "$FONT_AWESOME_URL"; then
     rm -rf "$FA_TMP_DIR"
     fail "Font Awesome download failed"
 fi
 
-if unzip -q "$FA_ZIP" -d "$FA_TMP_DIR"; then
-    ok "Font Awesome archive extracted"
-else
+if ! unzip -q "$FA_ZIP" -d "$FA_TMP_DIR"; then
     rm -rf "$FA_TMP_DIR"
     fail "Font Awesome extraction failed"
 fi
@@ -299,9 +259,7 @@ if [ ! -d "$FA_SOURCE" ]; then
     fail "Font Awesome OTF directory not found"
 fi
 
-cp -f "$FA_SOURCE"/*.otf "$FONT_AWESOME_DIR/"
-
-if [ $? -ne 0 ]; then
+if ! cp -f "$FA_SOURCE"/*.otf "$FONT_AWESOME_DIR/"; then
     rm -rf "$FA_TMP_DIR"
     fail "Font Awesome font installation failed"
 fi
@@ -309,7 +267,6 @@ fi
 rm -rf "$FA_TMP_DIR"
 
 ok "Font Awesome ${FONT_AWESOME_VERSION} installed"
-
 mark_done "FONT_AWESOME"
 
 # ------------------------------------------------------------
@@ -318,12 +275,11 @@ mark_done "FONT_AWESOME"
 
 msg "Refreshing font cache..."
 
-if fc-cache -f; then
-    ok "Font cache refreshed"
-else
+if ! fc-cache -f; then
     fail "Font cache refresh failed"
 fi
 
+ok "Font cache refreshed"
 mark_done "FONT_CACHE"
 
 # ------------------------------------------------------------
@@ -367,10 +323,6 @@ fi
 
 msg "Configuring LightDM..."
 
-if ! id cpcompany >/dev/null 2>&1; then
-    fail "User cpcompany does not exist"
-fi
-
 cat > /etc/lightdm/lightdm.conf <<'EOF'
 [Seat:*]
 autologin-user=cpcompany
@@ -379,7 +331,9 @@ autologin-session=openbox
 user-session=openbox
 EOF
 
-systemctl enable lightdm
+if ! systemctl enable lightdm; then
+    fail "Could not enable LightDM"
+fi
 
 if ! grep -q '^autologin-user=cpcompany$' /etc/lightdm/lightdm.conf; then
     fail "LightDM autologin user validation failed"
@@ -394,11 +348,10 @@ if ! grep -q '^user-session=openbox$' /etc/lightdm/lightdm.conf; then
 fi
 
 ok "LightDM configured"
-
 mark_done "LIGHTDM"
 
 # ------------------------------------------------------------
-# ACCOUNTSSERVICE
+# ACCOUNTSERVICE
 # ------------------------------------------------------------
 
 msg "Configuring cpcompany desktop session..."
@@ -408,21 +361,17 @@ ACCOUNTS_FILE="/var/lib/AccountsService/users/cpcompany"
 mkdir -p /var/lib/AccountsService/users
 
 if [ -f "$ACCOUNTS_FILE" ]; then
-
     if grep -q '^XSession=' "$ACCOUNTS_FILE"; then
         sed -i 's/^XSession=.*/XSession=openbox/' "$ACCOUNTS_FILE"
     else
         printf '\nXSession=openbox\n' >> "$ACCOUNTS_FILE"
     fi
-
 else
-
     cat > "$ACCOUNTS_FILE" <<'EOF'
 [User]
 XSession=openbox
 SystemAccount=false
 EOF
-
 fi
 
 if ! grep -q '^XSession=openbox$' "$ACCOUNTS_FILE"; then
@@ -430,7 +379,6 @@ if ! grep -q '^XSession=openbox$' "$ACCOUNTS_FILE"; then
 fi
 
 ok "cpcompany session set to Openbox"
-
 mark_done "ACCOUNTSSERVICE"
 
 # ------------------------------------------------------------
@@ -461,8 +409,28 @@ if [ ! -f /etc/xdg/openbox/autostart ]; then
 fi
 
 ok "Openbox configured"
-
 mark_done "OPENBOX"
+
+# ------------------------------------------------------------
+# SUDO GROUP
+# ------------------------------------------------------------
+
+msg "Adding cpcompany to sudo group..."
+
+if ! getent group sudo >/dev/null 2>&1; then
+    fail "The sudo group does not exist"
+fi
+
+if ! /usr/sbin/usermod -aG sudo cpcompany; then
+    fail "Failed to add cpcompany to sudo group"
+fi
+
+if ! id -nG cpcompany | grep -qw sudo; then
+    fail "cpcompany sudo group validation failed"
+fi
+
+ok "cpcompany added to sudo group"
+mark_done "SUDO"
 
 # ------------------------------------------------------------
 # FINAL VALIDATION
@@ -470,40 +438,32 @@ mark_done "OPENBOX"
 
 msg "Running final bootstrap validation..."
 
-if ! command -v Xorg >/dev/null 2>&1; then
-    fail "Xorg validation failed"
-fi
+command -v Xorg >/dev/null 2>&1 \
+    || fail "Xorg validation failed"
 
-if ! command -v openbox-session >/dev/null 2>&1; then
-    fail "Openbox validation failed"
-fi
+command -v openbox-session >/dev/null 2>&1 \
+    || fail "Openbox validation failed"
 
-if ! systemctl is-enabled --quiet lightdm; then
-    fail "LightDM is not enabled"
-fi
+command -v sudo >/dev/null 2>&1 \
+    || fail "sudo command not found"
 
-if ! grep -q '^autologin-user=cpcompany$' \
-    /etc/lightdm/lightdm.conf; then
-    fail "LightDM autologin validation failed"
-fi
+systemctl is-enabled --quiet lightdm \
+    || fail "LightDM is not enabled"
 
-if ! grep -q '^user-session=openbox$' \
-    /etc/lightdm/lightdm.conf; then
-    fail "LightDM Openbox session validation failed"
-fi
+grep -q '^autologin-user=cpcompany$' /etc/lightdm/lightdm.conf \
+    || fail "LightDM autologin validation failed"
 
-if ! grep -q '^XSession=openbox$' \
-    /var/lib/AccountsService/users/cpcompany; then
-    fail "AccountsService Openbox session validation failed"
-fi
+grep -q '^user-session=openbox$' /etc/lightdm/lightdm.conf \
+    || fail "LightDM Openbox session validation failed"
 
-if [ ! -f /usr/share/xsessions/openbox.desktop ]; then
-    fail "Openbox desktop session validation failed"
-fi
+grep -q '^XSession=openbox$' "$ACCOUNTS_FILE" \
+    || fail "AccountsService Openbox session validation failed"
 
-if [ ! -f /etc/xdg/openbox/autostart ]; then
-    fail "Openbox autostart validation failed"
-fi
+[ -f /usr/share/xsessions/openbox.desktop ] \
+    || fail "Openbox desktop session validation failed"
+
+[ -f /etc/xdg/openbox/autostart ] \
+    || fail "Openbox autostart validation failed"
 
 ok "Xorg validated"
 ok "Openbox session validated"
@@ -511,6 +471,8 @@ ok "LightDM enabled"
 ok "LightDM autologin validated"
 ok "AccountsService session validated"
 ok "Openbox autostart validated"
+ok "sudo installed"
+ok "cpcompany sudo group membership validated"
 
 mark_done "VALIDATION"
 
@@ -526,21 +488,14 @@ echo
 
 ok "Debian 13 verified"
 ok "Base X11 packages installed"
-ok "Xorg installed"
+ok "sudo installed"
 ok "Openbox installed"
 ok "LightDM installed"
-ok "Feh installed"
-ok "Picom installed"
-ok "Conky installed"
-ok "Polybar installed"
-ok "X utilities installed"
-ok "Noto fonts installed"
-ok "JetBrains Mono installed"
-ok "Font Awesome ${FONT_AWESOME_VERSION} installed"
+ok "Fonts installed"
 ok "Font cache refreshed"
 ok "LightDM autologin configured"
-ok "cpcompany sudo access configured"
 ok "cpcompany Openbox session configured"
+ok "cpcompany sudo group configured"
 ok "Openbox session validated"
 
 echo
@@ -548,39 +503,18 @@ echo "Bootstrap state:"
 echo "  $STATE_FILE"
 
 echo
+echo "Kiosk project directory:"
+echo "  $KIOSK_DIR"
+
 echo
-echo "Application installer has NOT been started."
+echo "Application installers have NOT been started."
 echo
 echo "Next stage:"
-echo "  Configure the CP Company Openbox desktop"
+echo "  Run /opt/kiosk/tools/deploy.sh as cpcompany"
 echo
 echo "The system will now reboot into Openbox."
 echo "============================================================"
 echo
-# ------------------------------------------------------------
-# SUDO VALIDATION
-# ------------------------------------------------------------
-
-msg "Validating sudo access..."
-
-if ! command -v sudo >/dev/null 2>&1; then
-    fail "sudo package is not installed"
-fi
-
-if ! getent group sudo >/dev/null 2>&1; then
-    fail "sudo group does not exist"
-fi
-
-if ! id -nG cpcompany | tr ' ' '\n' | grep -qx sudo; then
-    fail "cpcompany is not a member of the sudo group"
-fi
-
-if ! visudo -c >/dev/null; then
-    fail "sudoers configuration is invalid"
-fi
-
-ok "cpcompany is a member of sudo and sudoers syntax is valid"
-mark_done "SUDO"
 
 sleep 5
 
@@ -588,4 +522,8 @@ sleep 5
 # FINAL ACTION
 # ------------------------------------------------------------
 
-systemctl reboot
+if systemctl reboot; then
+    ok "Reboot request accepted"
+else
+    fail "Could not request system reboot"
+fi
