@@ -25,7 +25,7 @@ for CMD in curl python3; do
     fi
 done
 
-if dpkg-query -W -f='\${Status}' yt-dlp 2>/dev/null | grep -q "install ok installed"; then
+if dpkg-query -W -f='${Status}' yt-dlp 2>/dev/null | grep -q "install ok installed"; then
     echo "Removing Debian's yt-dlp package..."
     apt-get remove -y yt-dlp
 fi

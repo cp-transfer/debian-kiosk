@@ -11,7 +11,7 @@ if [[ "$EUID" -ne 0 ]]; then
     exec sudo bash "$0" "$@"
 fi
 
-if dpkg-query -W -f='\${Status}' tailscale 2>/dev/null | grep -q "install ok installed"; then
+if dpkg-query -W -f='${Status}' tailscale 2>/dev/null | grep -q "install ok installed"; then
     echo "Tailscale is already installed."
     tailscale version
     exit 0
